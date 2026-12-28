@@ -463,8 +463,9 @@ std::string system_summary(const std::string& root) {
     GetModuleFileNameW(nullptr, self, MAX_PATH);
     r << "WSM " << wsm::kWsmVersion << " (built " << __DATE__ << " " << __TIME__ << ")\n";
     r << "WSM folder: " << root << "\n";
-    r << "Windows: " << reg_text(HKEY_LOCAL_MACHINE, nt, "ProductName") << " " << reg_text(HKEY_LOCAL_MACHINE, nt, "DisplayVersion")
-      << ", build " << reg_text(HKEY_LOCAL_MACHINE, nt, "CurrentBuildNumber") << "." << reg_text(HKEY_LOCAL_MACHINE, nt, "UBR")
+    const std::string build = reg_text(HKEY_LOCAL_MACHINE, nt, "CurrentBuildNumber");
+    r << "Windows: " << wsm::core::windows_product_name(reg_text(HKEY_LOCAL_MACHINE, nt, "ProductName"), build) << " " << reg_text(HKEY_LOCAL_MACHINE, nt, "DisplayVersion")
+      << ", build " << build << "." << reg_text(HKEY_LOCAL_MACHINE, nt, "UBR")
       << (wsm::core::host_is_arm64() ? ", ARM64" : ", x64") << "\n";
     const std::string outer_vm = wsm::runtime::windows_vm_product();
     r << "Windows in a virtual machine: " << (outer_vm.empty() ? "no" : outer_vm) << "\n";

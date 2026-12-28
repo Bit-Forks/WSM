@@ -5,6 +5,7 @@
 #include <dxgi1_6.h>
 #include <wrl/client.h>
 
+#include <cstdlib>
 #include <cstring>
 #include <sstream>
 #include <vector>
@@ -128,10 +129,15 @@ std::string read_os_version() {
         }
         RegCloseKey(hKey);
     }
-    return product + " (Build " + build + ")";
+    return windows_product_name(product, build) + " (Build " + build + ")";
 }
 
 } // namespace
+
+std::string windows_product_name(std::string product_name, const std::string& build) {
+    if (product_name.rfind("Windows 10", 0) == 0 && std::atoi(build.c_str()) >= 22000) product_name[9] = '1';
+    return product_name;
+}
 
 WhpxCapabilities probe_whpx(bool verify_partition_lifecycle) {
     WhpxCapabilities caps{};
