@@ -126,11 +126,12 @@ const VIEWS = {
     }
     const defaultStorage = document.getElementById("default-storage");
     if (defaultStorage) defaultStorage.onclick = async (event) => {
-      event.currentTarget.disabled = true;
+      const button = event.currentTarget;   // read it now: it is null after an await
+      button.disabled = true;
       const result = await api("/api/setup/storage/reset", { method: "POST" });
       if (result.ok) { S.env = null; await go("review"); }
       else {
-        event.currentTarget.disabled = false;
+        button.disabled = false;
         let error = document.getElementById("storage-error");
         if (!error) { error = document.createElement("p"); error.id = "storage-error"; error.className = "err"; pane.appendChild(error); }
         error.textContent = result.error || "WSM couldn't change its storage location.";
@@ -147,10 +148,11 @@ const VIEWS = {
       document.getElementById("drive-speed").appendChild(box);
     }
     document.getElementById("open-existing").onclick = async (event) => {
-      event.currentTarget.disabled = true;
+      const button = event.currentTarget;
+      button.disabled = true;
       const result = await api("/api/setup/open-existing", { method: "POST" });
       if (result.ok) { location.href = "/"; return; }   // the dashboard starts it like an installed runtime
-      event.currentTarget.disabled = false;
+      button.disabled = false;
       if (result.error) {
         let error = document.getElementById("storage-error");
         if (!error) { error = document.createElement("p"); error.id = "storage-error"; error.className = "err"; pane.appendChild(error); }
@@ -159,10 +161,11 @@ const VIEWS = {
     };
     const chooseInstaller = document.getElementById("choose-installer");
     if (chooseInstaller) chooseInstaller.onclick = async (event) => {
-      event.currentTarget.disabled = true;
+      const button = event.currentTarget;
+      button.disabled = true;
       const result = await api("/api/setup/installer", { method: "POST" });
       if (result.ok) { S.env = null; await go("review"); return; }
-      event.currentTarget.disabled = false;
+      button.disabled = false;
       if (result.error) {
         let error = document.getElementById("storage-error");
         if (!error) { error = document.createElement("p"); error.id = "storage-error"; error.className = "err"; pane.appendChild(error); }
@@ -170,11 +173,12 @@ const VIEWS = {
       }
     };
     document.getElementById("choose-storage").onclick = async (event) => {
-      event.currentTarget.disabled = true;
+      const button = event.currentTarget;
+      button.disabled = true;
       const result = await api("/api/setup/storage", { method: "POST" });
       if (result.ok) { S.env = null; await go("review"); }
       else {
-        event.currentTarget.disabled = false;
+        button.disabled = false;
         if (result.error) {
           let error = document.getElementById("storage-error");
           if (!error) { error = document.createElement("p"); error.id = "storage-error"; error.className = "err"; pane.appendChild(error); }
