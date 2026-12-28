@@ -10,16 +10,28 @@
     return maps[loc];
   };
   let locale = "en";
+  const lookup = (text) => {
+    const m = tableOf(locale);
+    if (m.has(text)) return m.get(text);
+    for (let i = 0; i < PATTERNS.length; i++)
+      if (PATTERNS[i].test(text) && DYNAMIC[locale][i]) return text.replace(PATTERNS[i], DYNAMIC[locale][i]);
+    return null;
+  };
   const translate = (value) => {
     if (locale === "en" || !TABLES[locale]) return value;
     const leading = value.match(/^\s*/)[0];
     const body = value.trim();
     const trailing = body ? value.match(/\s*$/)[0] : "";
     if (!body) return value;
-    const m = tableOf(locale);
-    if (m.has(body)) return leading + m.get(body) + trailing;
-    for (let i = 0; i < PATTERNS.length; i++)
-      if (PATTERNS[i].test(body) && DYNAMIC[locale][i]) return leading + body.replace(PATTERNS[i], DYNAMIC[locale][i]) + trailing;
+    const direct = lookup(body);
+    if (direct !== null) return leading + direct + trailing;
+    // A text node right after an inline element (e.g. "</a>.\n  Sentence.") starts with
+    // that element's closing punctuation before the translatable sentence.
+    const afterPunct = body.match(/^([.,;:]\s+)([\s\S]+)$/);
+    if (afterPunct) {
+      const rest = lookup(afterPunct[2]);
+      if (rest !== null) return leading + afterPunct[1] + rest + trailing;
+    }
     return value;
   };
   window.wsmTranslate = translate;

@@ -198,3 +198,4 @@ d9|Instalacija runtimea · $1%
 d10|Oko $1
 d11|Izvješće spremljeno u $1
 d12|Aplikacija: $1
+d13|Mac aplikacije su na tvrdom disku ($1), pa će se sporo pokretati. Na SSD-u se pokreću za nekoliko sekundi.

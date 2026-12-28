@@ -14,7 +14,7 @@ if len(zh['zhd']) != len(pats): sys.exit('zh-CN: zhd count %d != pats count %d' 
 tables = {'zh-CN': [zh['zh'][k] for k in keys]}
 dyns = {'zh-CN': zh['zhd']}
 base_keys = min(187, len(keys))
-base_pats = min(13, len(pats))
+base_pats = min(14, len(pats))
 for code, _ in langs[2:]:
     t, d = {}, {}
     for line in open(os.path.join(here, code + '.txt'), encoding='utf-8').read().split('\n'):
