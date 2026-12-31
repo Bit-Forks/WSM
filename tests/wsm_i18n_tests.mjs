@@ -11,6 +11,8 @@ const I18N_JS = path.join(ROOT, "src", "wsm-manager", "i18n.js");
 const SETUP_JS = path.join(ROOT, "src", "wsm-manager", "setup.js");
 const APP_JS = path.join(ROOT, "src", "wsm-manager", "app.js");
 
+const lf = (text) => text.replace(/\r\n/g, "\n");   // Git may check files out with CRLF
+
 let passed = 0;
 let failed = 0;
 function test(name, fn) {
@@ -203,7 +205,7 @@ function createI18nHarness(initialLocale = "en") {
 
 // Parse the actual <p class="fine">...</p> license notice from setup.js into real DOM nodes.
 function buildSetupLicenseParagraph(harness) {
-  const setupSrc = fs.readFileSync(SETUP_JS, "utf8");
+  const setupSrc = lf(fs.readFileSync(SETUP_JS, "utf8"));
   const match = setupSrc.match(/<p class="fine">(By selecting Install[\s\S]*?)<\/p>/);
   assert.ok(match, "Expected license <p class=\"fine\"> in src/wsm-manager/setup.js");
   const inner = match[1];
@@ -231,8 +233,7 @@ function buildSetupLicenseParagraph(harness) {
 test("i18n keys, patterns, language files, and generated i18n.js are consistent", () => {
   const keys = JSON.parse(fs.readFileSync(path.join(I18N_DIR, "keys.json"), "utf8"));
   const zh = JSON.parse(fs.readFileSync(path.join(I18N_DIR, "zh.json"), "utf8"));
-  assert.equal(keys.length, 407, "Expected 407 keys in keys.json");
-  assert.equal(zh.pats.length, 49, "Expected 49 dynamic patterns in zh.json");
+  assert.equal(new Set(keys).size, keys.length, "keys.json has the same string twice");
   assert.equal(zh.zhd.length, zh.pats.length, "zh.json pats and zhd lengths must match");
 
   for (const key of keys) {
@@ -247,7 +248,7 @@ test("i18n keys, patterns, language files, and generated i18n.js are consistent"
   const txtFiles = fs.readdirSync(I18N_DIR).filter((f) => f.endsWith(".txt")).sort();
   assert.equal(txtFiles.length, 11, "Expected 11 .txt language files");
   for (const file of txtFiles) {
-    const lines = fs.readFileSync(path.join(I18N_DIR, file), "utf8").split("\n").filter(Boolean);
+    const lines = fs.readFileSync(path.join(I18N_DIR, file), "utf8").split(/\r?\n/).filter(Boolean);
     const t = new Map();
     const d = new Map();
     for (const line of lines) {
@@ -259,7 +260,8 @@ test("i18n keys, patterns, language files, and generated i18n.js are consistent"
       else t.set(Number(id), text);
     }
     for (let i = 0; i < 187; i++) assert.ok(t.has(i), `${file}: missing base key ${i}`);
-    for (let i = 0; i < 14; i++) {
+    const hardDisk = zh.pats.findIndex((p) => p.startsWith("^Mac apps are on a hard disk"));
+    for (const i of [...Array(13).keys(), hardDisk]) {
       assert.ok(d.has(i), `${file}: missing dynamic pattern d${i}`);
       assert.ok(d.get(i).includes("$1"), `${file}: d${i} missing $1`);
     }
@@ -267,10 +269,11 @@ test("i18n keys, patterns, language files, and generated i18n.js are consistent"
 
   const tmpOut = path.join(os.tmpdir(), `wsm-i18n-test-${process.pid}.js`);
   try {
-    execFileSync("python3", [path.join(I18N_DIR, "gen.py"), tmpOut], { cwd: ROOT, stdio: "pipe" });
+    const python = process.platform === "win32" ? "python" : "python3";
+    execFileSync(python, [path.join(I18N_DIR, "gen.py"), tmpOut], { cwd: ROOT, stdio: "pipe" });
     assert.equal(
-      fs.readFileSync(tmpOut, "utf8"),
-      fs.readFileSync(I18N_JS, "utf8"),
+      lf(fs.readFileSync(tmpOut, "utf8")),
+      lf(fs.readFileSync(I18N_JS, "utf8")),
       "src/wsm-manager/i18n.js is out of sync with packaging/i18n/gen.py"
     );
   } finally {

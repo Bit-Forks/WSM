@@ -1,7 +1,7 @@
 <p align="center"><img src="assets/branding/wsm-icon.png" width="128" alt="WSM 图标"></p>
 <h1 align="center">WSM</h1>
 <p align="center"><strong>Windows Subsystem for macOS</strong><br>如同 WSL 一样——但面向 macOS 应用。</p>
-<p align="center"><img src="assets/branding/release-badge.svg" alt="Release 0.2.9"> <img src="assets/branding/platform-badge.svg" alt="Windows x64 and Windows on ARM64"> <img src="assets/branding/runtime-badge.svg" alt="macOS Tahoe"></p>
+<p align="center"><img src="assets/branding/release-badge.svg" alt="Release 0.3.0"> <img src="assets/branding/platform-badge.svg" alt="Windows x64 and Windows on ARM64"> <img src="assets/branding/runtime-badge.svg" alt="macOS Tahoe"></p>
 <p align="center"><a href="README.md">English</a> · 简体中文</p>
 
 WSM 将 Mac 应用直接带到你的 Windows 桌面上。受 WSL“聚焦应用本身”的工作流启发，WSM 会自动帮你处理 macOS 的安装、启动和后台服务。你可以直接从 WSM、开始菜单或桌面快捷方式打开受支持的 Mac 应用，让它们以独立窗口的形式与你的 Windows 应用并排运行。
@@ -12,7 +12,7 @@ WSM 将 Mac 应用直接带到你的 Windows 桌面上。受 WSL“聚焦应用�
 
 在提交新问题前，请先搜索现有的 [Issues](https://github.com/mxhm11cr/WSM/issues)。如果已有匹配的问题，请将你的详细信息补充在对应 Issue 下，并附上 WSM 诊断报告；若是安装阶段的问题，请一并附上相关日志和屏幕截图，以便复现与排查。
 
-[下载 0.2.9](https://github.com/mxhm11cr/WSM/releases/download/v0.2.9/WSM-Setup-0.2.9.exe) · [快速开始](#快速开始) · [Discord](https://discord.gg/xYSAg4SfAJ) · [功能特性](#功能特性) · [界面截图](#界面截图) · [性能表现](#性能表现) · [工作原理](#工作原理) · [常见问题](#常见问题)
+[下载 0.3.0](https://github.com/mxhm11cr/WSM/releases/download/v0.3.0/WSM-Setup-0.3.0.exe) · [快速开始](#快速开始) · [Discord](https://discord.gg/xYSAg4SfAJ) · [功能特性](#功能特性) · [界面截图](#界面截图) · [性能表现](#性能表现) · [工作原理](#工作原理) · [常见问题](#常见问题)
 
 > **请仅从官方渠道下载：** 请通过[本仓库的 Releases 页面](https://github.com/mxhm11cr/WSM/releases)获取 WSM。切勿从其他第三方网站、镜像站下载安装程序或重新打包的构建版本。
 
@@ -56,15 +56,16 @@ https://github.com/user-attachments/assets/dc418428-faef-4d71-acfd-998a7267f0c0
 
 [观看完整应用库视频](assets/videos/library.mp4)
 
-## 0.2.9 新增内容
+## 0.3.0 新增内容
 
-- **Mac 模式：** 可在 **Settings > Mac mode（设置 > Mac 模式）** 中将完整的 macOS 桌面放入单个窗口运行，也可继续使用彼此独立的 Mac 应用窗口。
-- **更稳定的安装流程：** 自动处理恢复模式（Recovery）语言选择界面、安装中途跳回恢复模式时自动重试，并明确提示被系统拦截的程序或损坏的运行环境条目。
-- **更好的桌面集成：** 优化标题栏拖拽、窗口四边缩放、连续圆角、菜单显示以及非美式键盘布局输入。
-- **更清晰的诊断日志：** 统一写入主日志 **logs/wsm.log**（包含系统配置、安装阶段和报错信息），并支持从 **Settings > Help（设置 > 帮助）** 一键导出诊断报告。
-- **13 种界面语言**（含土耳其语），并支持在设置中直接于 macOS 27 与 Tahoe 之间来回切换。
+- **多显示器支持：** 可选择 Mac 应用在哪个屏幕上打开；拔下某个屏幕后，其上的窗口会移到仍连接的屏幕。
+- **选择 macOS 可访问的内容：** 所有驱动器、仅所选文件夹，或完全不共享，并可设为只读。
+- **Mac 键盘与更安静的剪贴板：** 可将 Ctrl、Alt 和 Windows 键用作 Control、Option 和 Command；在 Windows 应用中粘贴不再受 WSM 干扰。
+- **安装流程可越过更多问题**（42%、50%、74%、92% 和 93%）：AMD 电脑上的 NVMe 故障、显卡驱动崩溃、按键丢失、安装器下载损坏，以及未能进入恢复模式。
+- **自动修复登录：** WSM 会恢复丢失的自动登录，并接受你在 macOS 内更改过的密码。
+- **超宽屏与 16:10 屏幕尺寸**、Mac 模式下保留壁纸，以及完整的简体中文界面。
 
-详细变更、更新步骤和已知问题请参阅 [0.2.9 发布说明](docs/RELEASE-0.2.9.md)。
+详细变更、更新步骤和已知问题请参阅 [0.3.0 发布说明](docs/RELEASE-0.3.0.md)。
 
 ## 功能特性
 
@@ -103,13 +104,13 @@ https://github.com/user-attachments/assets/dc418428-faef-4d71-acfd-998a7267f0c0
 
 ### Windows on ARM64
 
-`WSM-Setup-0.2.9.exe` 同样可安装在 Windows on ARM64（包括骁龙处理器设备）上。WSM 本体通过 Windows 的 x64 仿真层运行，而 x86-64 macOS 客体机使用 QEMU 的 TCG 软件 CPU 模拟。因此安装、首次启动以及 CPU 密集型应用的耗时都会比使用 WHPX 的 x64 电脑慢数倍；显卡驱动支持情况仍然适用，且 x86-64 客体机本身的应用架构限制依然存在。
+`WSM-Setup-0.3.0.exe` 同样可安装在 Windows on ARM64（包括骁龙处理器设备）上。WSM 本体通过 Windows 的 x64 仿真层运行，而 x86-64 macOS 客体机使用 QEMU 的 TCG 软件 CPU 模拟。因此安装、首次启动以及 CPU 密集型应用的耗时都会比使用 WHPX 的 x64 电脑慢数倍；显卡驱动支持情况仍然适用，且 x86-64 客体机本身的应用架构限制依然存在。
 
 AMD/ARM 支持改动目前主要由开发者在 Intel 电脑上完成验证，对真实 AMD 与 ARM64 硬件的覆盖仍在持续扩展中。如果遇到与特定平台相关的故障，请附上 WSM 诊断报告。
 
 ### 安装步骤
 
-1. 下载 [WSM-Setup-0.2.9.exe](https://github.com/mxhm11cr/WSM/releases/download/v0.2.9/WSM-Setup-0.2.9.exe)。
+1. 下载 [WSM-Setup-0.3.0.exe](https://github.com/mxhm11cr/WSM/releases/download/v0.3.0/WSM-Setup-0.3.0.exe)。
 2. 运行安装程序并选择 WSM 的安装位置。
 3. 打开 WSM，按照安装向导完成 macOS 运行环境的准备。
 4. 添加受支持的安装包或从应用库中选择内置应用，然后通过 WSM 或桌面/开始菜单快捷方式启动。

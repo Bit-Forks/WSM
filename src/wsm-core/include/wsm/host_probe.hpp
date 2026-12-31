@@ -47,6 +47,8 @@ struct HostSystemReport {
 WhpxCapabilities probe_whpx(bool verify_partition_lifecycle = true);
 // Windows on an arm64 CPU (WSM's x64 programs run there under Windows' x64 emulation).
 bool host_is_arm64();
+// An AMD processor (also Hygon, the same design).
+bool host_cpu_is_amd();
 // Whether the macOS runtime runs emulated by QEMU's TCG rather than on WHPX: on arm64 PCs, whose
 // hypervisor runs no x86-64 guest, or where REIMS_ACCEL=tcg asks for it. Several times slower.
 bool runtime_emulated();

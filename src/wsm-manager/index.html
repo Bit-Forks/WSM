@@ -122,6 +122,22 @@
                 <option value="250">250%</option>
               </select>
             </div>
+            <div class="row">
+              <div><div class="row-title">Open Mac apps on</div><div class="row-sub">For PCs with more than one screen. Windows on a screen you unplug move to one that is still there.</div></div>
+              <select id="open-on" aria-label="Open Mac apps on">
+                <option value="pointer">Screen with the pointer</option>
+                <option value="main">Main screen</option>
+                <option value="last">Where they were last</option>
+              </select>
+            </div>
+            <div class="row">
+              <div><div class="row-title">Mac keyboard</div><div class="row-sub">Ctrl, Alt and the Windows key work as Control, Option and Command, and shortcuts such as Alt+Tab go to macOS while a Mac window is active. VoiceOver needs this. Press the right Ctrl key alone to give the shortcuts back to Windows.</div></div>
+              <button class="btn switch" id="mac-keyboard-toggle" type="button" role="switch" aria-pressed="false">Off</button>
+            </div>
+            <div class="row">
+              <div><div class="row-title">Shared clipboard</div><div class="row-sub">Text you copy in Windows can be pasted in Mac apps, and the other way round.</div></div>
+              <button class="btn switch" id="clipboard-toggle" type="button" role="switch" aria-pressed="true">On</button>
+            </div>
           </div>
         </section>
 
@@ -214,15 +230,6 @@
                 <div class="row-title">Mac screen</div>
                 <div class="row-sub" id="display-note">The size of macOS' screen. Mac windows can be at most this big.</div>
                 <div class="resources-line">
-                  <label><input id="display-override" type="checkbox" /> Override native screen size</label>
-                </div>
-                <div class="resources-line" id="display-ratio-row" hidden>
-                  <label>Aspect ratio <select id="display-ratio" aria-label="Screen aspect ratio">
-                    <option value="16:9">16:9</option><option value="16:10">16:10</option>
-                    <option value="21:9">21:9 (ultrawide)</option><option value="32:9">32:9 (super ultrawide)</option>
-                  </select></label>
-                </div>
-                <div class="resources-line" id="display-size-row" hidden>
                   <label>Size <select id="display-size" aria-label="Mac screen size"></select></label>
                 </div>
               </div>
@@ -258,6 +265,23 @@
                 <div class="row-sub">Your drives are in Finder under Windows, with Desktop, Documents and Downloads in the sidebar. Drag files from File Explorer onto a Mac app to open them.</div>
               </div>
               <button class="btn" id="open-shared">Show in Finder</button>
+            </div>
+            <div class="row">
+              <div><div class="row-title">What macOS can see</div><div class="row-sub">Everything else on this PC stays out of reach for Mac apps. Files you drag onto a Mac app are copied when their folder isn't shared.</div></div>
+              <select id="share-mode" aria-label="What macOS can see">
+                <option value="all">All drives</option>
+                <option value="selected">Selected folders</option>
+                <option value="off">Nothing</option>
+              </select>
+            </div>
+            <div class="row" id="share-folders-row" hidden>
+              <div><div class="row-title">Shared folders</div><div class="row-sub">Pick a folder or a whole drive.</div></div>
+              <button class="btn" id="share-add" type="button">Add folder…</button>
+            </div>
+            <div id="share-folders" aria-live="polite" class="row-sub usb-list" hidden></div>
+            <div class="row" id="share-readonly-row">
+              <div><div class="row-title">Read-only</div><div class="row-sub">Mac apps can open your Windows files but not change or delete them.</div></div>
+              <button class="btn switch" id="share-readonly-toggle" type="button" role="switch" aria-pressed="false">Off</button>
             </div>
           </div>
         </section>

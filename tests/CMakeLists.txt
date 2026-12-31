@@ -52,6 +52,11 @@ if(WSM_TEST_BASH)
         "${PROJECT_SOURCE_DIR}")
 endif()
 
+find_program(WSM_TEST_NODE node)
+if(WSM_TEST_NODE)
+    add_test(NAME wsm_i18n_tests COMMAND "${WSM_TEST_NODE}" "${CMAKE_CURRENT_SOURCE_DIR}/wsm_i18n_tests.mjs")
+endif()
+
 add_executable(wsm_graphics_fallback_tests wsm_graphics_fallback_tests.cpp)
 target_include_directories(wsm_graphics_fallback_tests PRIVATE ../src/wsm-runtime/include)
 add_test(NAME wsm_graphics_fallback_tests COMMAND wsm_graphics_fallback_tests)
@@ -68,6 +73,14 @@ add_executable(wsm_webdav_tests wsm_webdav_tests.cpp)
 target_link_libraries(wsm_webdav_tests PRIVATE wsm-appman ws2_32)
 add_test(NAME wsm_webdav_tests COMMAND wsm_webdav_tests)
 
+add_executable(wsm_monitor_tests wsm_monitor_tests.cpp)
+target_link_libraries(wsm_monitor_tests PRIVATE wsm-appman)
+add_test(NAME wsm_monitor_tests COMMAND wsm_monitor_tests)
+
 add_executable(wsm_event_log_tests wsm_event_log_tests.cpp)
 target_link_libraries(wsm_event_log_tests PRIVATE wsm-core)
 add_test(NAME wsm_event_log_tests COMMAND wsm_event_log_tests)
+
+add_executable(wsm_window_reporter_pipe_tests wsm_window_reporter_pipe_tests.cpp)
+target_include_directories(wsm_window_reporter_pipe_tests PRIVATE ../src/wsm-runtime/include)
+add_test(NAME wsm_window_reporter_pipe_tests COMMAND wsm_window_reporter_pipe_tests)

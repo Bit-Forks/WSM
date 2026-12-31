@@ -107,6 +107,12 @@ public:
     bool window_screen_rect(uint64_t window_id, int& left, int& top, int& right, int& bottom) const;
     // Puts an app window into Windows fullscreen or takes it out (as its green button does).
     void set_fullscreen(uint64_t window_id, bool on);
+    // While a Mac app window has the focus, the shortcuts Windows takes for itself (the Windows key,
+    // Alt+Tab, Alt+Esc, Ctrl+Esc) go to on_key instead. The right Ctrl key pressed alone gives them
+    // back to Windows, and again to macOS; Ctrl+Alt+Del always stays Windows'.
+    void set_key_capture(bool on);
+    // A key held down that Windows doesn't know about, because it was captured.
+    bool captured_key_down(uint32_t vk) const;
     // Stacks these app windows (bottom first) above WSM's other windows, as macOS stacks them,
     // without moving them above windows of other Windows apps. With `activate`, and a WSM window
     // in the foreground, the last one takes the focus. Nothing changes when WSM's top window is

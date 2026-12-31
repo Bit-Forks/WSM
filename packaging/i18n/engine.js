@@ -25,14 +25,10 @@
     if (!body) return value;
     const direct = lookup(body);
     if (direct !== null) return leading + direct + trailing;
-    // A text node right after an inline element (e.g. "</a>.\n  Sentence.") starts with
-    // that element's closing punctuation before the translatable sentence.
-    const afterPunct = body.match(/^([.,;:]\s+)([\s\S]+)$/);
-    if (afterPunct) {
-      const rest = lookup(afterPunct[2]);
-      if (rest !== null) return leading + afterPunct[1] + rest + trailing;
-    }
-    return value;
+    // Text right after a link starts with the end of the sentence before it (". WSM downloads …").
+    const after = body.match(/^([.,;:]\s+)([\s\S]+)$/);
+    const rest = after && lookup(after[2]);
+    return rest ? leading + after[1] + rest + trailing : value;
   };
   window.wsmTranslate = translate;
 

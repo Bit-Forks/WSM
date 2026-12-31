@@ -497,7 +497,7 @@ function setSettings(open) {
   $("settings").setAttribute("aria-hidden", String(!open));
   $("scrim").hidden = !open;
   requestAnimationFrame(() => $("scrim").classList.toggle("show", open));
-  if (open) { $("close-settings").focus(); refreshAutoStart(); refreshUsbDevices(); refreshResources().then(refreshDisplay); refreshGraphics(); refreshUpdate(); refreshIdleShutdown(); refreshDesktopMode(); refreshStartMenuFolder(); refreshUiScale(); }
+  if (open) { $("close-settings").focus(); refreshAutoStart(); refreshUsbDevices(); refreshResources().then(refreshDisplay); refreshGraphics(); refreshUpdate(); refreshIdleShutdown(); refreshDesktopMode(); refreshStartMenuFolder(); refreshUiScale(); refreshOpenOn(); refreshMacKeyboard(); refreshClipboard(); refreshShare(); }
   else {
     $("runtime-password").value = ""; $("runtime-password").type = "password";
     $("show-runtime-password").textContent = "Show";
@@ -596,64 +596,67 @@ $("res-apply").onclick = async () => {
 };
 
 // ---------- Mac screen size (#165) ----------
-const DISPLAY_GROUPS = {
-  "16:9": [["1280x720","1280 × 720"],["1600x900","1600 × 900"],["1920x1080","1920 × 1080"],["2560x1440","2560 × 1440"],["3200x1800","3200 × 1800"],["3840x2160","3840 × 2160 — sharp (Retina)"]],
-  "16:10": [["1280x800","1280 × 800"],["1440x900","1440 × 900"],["1680x1050","1680 × 1050"],["1920x1200","1920 × 1200"],["2560x1600","2560 × 1600"],["2880x1800","2880 × 1800"],["3840x2400","3840 × 2400 — sharp (Retina)"]],
-  "21:9": [["2560x1080","2560 × 1080"],["3440x1440","3440 × 1440"],["3840x1600","3840 × 1600"]],
-  "32:9": [["3840x1080","3840 × 1080"],["5120x1440","5120 × 1440"]],
-};
-const DISPLAY_SIZES = Object.values(DISPLAY_GROUPS).flat();
-const DISPLAY_RATIO_BY_SIZE = new Map(Object.entries(DISPLAY_GROUPS).flatMap(([ratio, sizes]) => sizes.map(([value]) => [value, ratio])));
+const DISPLAY_SIZES = [
+  ["1280x720", "1280 × 720"],
+  ["1280x800", "1280 × 800 (16:10)"],
+  ["1440x900", "1440 × 900 (16:10)"],
+  ["1600x900", "1600 × 900"],
+  ["1680x1050", "1680 × 1050 (16:10)"],
+  ["1920x1080", "1920 × 1080 (default)"],
+  ["1920x1200", "1920 × 1200 (16:10)"],
+  ["2560x1440", "2560 × 1440"],
+  ["2560x1600", "2560 × 1600 (16:10)"],
+  ["2880x1800", "2880 × 1800 (16:10)"],
+  ["3200x1800", "3200 × 1800"],
+  ["3840x2160", "3840 × 2160 — sharp (Retina) on 4K screens"],
+  ["3840x2400", "3840 × 2400 (16:10) — sharp (Retina)"],
+  ["2560x1080", "2560 × 1080 (21:9)"],
+  ["3440x1440", "3440 × 1440 (21:9)"],
+  ["3840x1600", "3840 × 1600 (21:9)"],
+  ["5120x2160", "5120 × 2160 (21:9)"],
+  ["3840x1080", "3840 × 1080 (32:9)"],
+  ["5120x1440", "5120 × 1440 (32:9)"],
+];
 let displayLoaded = null;
-function refreshDisplaySizes(preferred = $("display-size").value) {
-  const sizes = DISPLAY_GROUPS[$("display-ratio").value] || DISPLAY_SIZES;
-  const sel = $("display-size"); sel.replaceChildren();
-  sizes.forEach(([value, label]) => { const o = document.createElement("option"); o.value = value; o.textContent = label; sel.appendChild(o); });
-  sel.value = sizes.some(([value]) => value === preferred) ? preferred : sizes[0][0];
-}
-function updateDisplayApply() {
-  if (!displayLoaded) return;
-  const native = !$("display-override").checked;
-  $("display-apply").disabled = native === !!displayLoaded.native_mode &&
-    (native || $("display-size").value === displayLoaded.resolution);
-}
 async function refreshDisplay() {
   let d;
   try { d = await api("/api/settings/display"); } catch { return; }
   if (!d || !d.resolution || !resourcesLoaded) { $("display-row").hidden = true; return; }
   displayLoaded = d;
-  $("display-override").checked = !d.native_mode;
-  const current = d.native_mode && d.host_width ? `${d.host_width}x${d.host_height}` : d.resolution;
-  $("display-ratio").value = DISPLAY_RATIO_BY_SIZE.get(current) || DISPLAY_RATIO_BY_SIZE.get(d.resolution) || "16:9";
-  refreshDisplaySizes(current);
-  $("display-ratio-row").hidden = !$("display-override").checked;
-  $("display-size-row").hidden = !$("display-override").checked;
+  const sel = $("display-size");
+  sel.replaceChildren();
+  const screens = d.screens || [];
+  // The sizes of this PC's screens and the one in use are listed even when they are unusual (a notebook's 2880 × 1920).
+  const extra = [...new Set([...screens, d.resolution])].filter((v) => v && !DISPLAY_SIZES.some(([known]) => known === v));
+  const sizes = [...extra.map((v) => [v, v.replace("x", " × ")]), ...DISPLAY_SIZES];
+  sizes.forEach(([v, label]) => {
+    const o = document.createElement("option"); o.value = v;
+    o.textContent = label + (screens.includes(v) ? T(" — same as this PC's screen") : "");
+    sel.appendChild(o);
+  });
+  sel.value = d.resolution;
   $("display-apply").disabled = true;
-  $("display-note").textContent = "Native follows this PC's current screen size. Turn on the override to choose a fixed Mac screen size. Larger sizes use more of the GPU and CPU while apps are open.";
+  $("display-note").textContent = T("The size of macOS' screen: Mac windows can be at most this big.") + " " +
+    (d.host_width ? T(`This PC's screen is ${d.host_width} × ${d.host_height}.`) + " " : "") +
+    T("Larger sizes use more of the GPU and CPU while apps are open.");
   $("display-row").hidden = false;
 }
-$("display-override").onchange = () => {
-  const enabled = $("display-override").checked;
-  $("display-ratio-row").hidden = !enabled; $("display-size-row").hidden = !enabled;
-  if (enabled) refreshDisplaySizes();
-  updateDisplayApply();
-};
-$("display-ratio").onchange = () => { refreshDisplaySizes(); updateDisplayApply(); };
-$("display-size").onchange = updateDisplayApply;
+$("display-size").onchange = () => { if (displayLoaded) $("display-apply").disabled = $("display-size").value === displayLoaded.resolution; };
 $("display-apply").onclick = async () => {
   const b = $("display-apply"); b.disabled = true;
-  const want = $("display-override").checked ? $("display-size").value : "native";
   let r;
-  try { r = await api("/api/settings/display", { method: "POST", body: want }); }
+  try { r = await api("/api/settings/display", { method: "POST", body: $("display-size").value }); }
   catch { r = { ok: false }; }
   if (!r.ok) { toast(r.error || "Couldn't change the Mac screen size.", "bad"); await refreshDisplay(); return; }
   await refreshDisplay();
   if (r.restart_needed && confirm(T("Restart macOS now to use the new screen size? Open Mac apps will close."))) {
     const s = await api("/api/vm/stop", { method: "POST" });
     if (s.ok) await api("/api/vm/start", { method: "POST" });
-    refreshRuntime(); toast("macOS is restarting with the new screen size.");
-  } else if (r.restart_needed) toast("Saved. The new screen size applies the next time macOS starts.");
-  else toast("Saved.");
+    refreshRuntime();
+    toast("macOS is restarting with the new screen size.");
+  } else if (r.restart_needed) {
+    toast("Saved. The new screen size applies the next time macOS starts.");
+  } else toast("Saved.");
 };
 
 // ---------- Graphics: GPU acceleration or compatible (VMware SVGA) ----------
@@ -810,6 +813,44 @@ $("open-desktop").onclick = async () => {
 };
 refreshDesktopMode();
 
+async function refreshOpenOn() {
+  let r;
+  try { r = await api("/api/settings/open-on"); } catch { return; }
+  if (r.value) $("open-on").value = r.value;
+}
+$("open-on").onchange = async () => {
+  try {
+    const r = await api("/api/settings/open-on", { method: "POST", body: $("open-on").value });
+    if (r.ok) toast("Saved. Applies to the next app you open."); else toast("Couldn't change the setting.", "bad");
+  } catch { toast("Couldn't change the setting.", "bad"); }
+  refreshOpenOn();
+};
+
+// A plain on/off setting: its row's switch, kept by the service.
+function settingSwitch(id, path, onText, offText) {
+  const b = $(id);
+  const refresh = async () => {
+    let r;
+    try { r = await api(path); } catch { return; }
+    b.setAttribute("aria-pressed", String(!!r.enabled)); b.textContent = r.enabled ? "On" : "Off";
+  };
+  b.onclick = async () => {
+    const on = b.getAttribute("aria-pressed") !== "true";
+    b.disabled = true;
+    try {
+      const r = await api(path, { method: "POST", body: on ? "on" : "off" });
+      if (r.ok) toast(on ? onText : offText); else toast("Couldn't change the setting.", "bad");
+    } catch { toast("Couldn't change the setting.", "bad"); }
+    b.disabled = false;
+    refresh();
+  };
+  return refresh;
+}
+const refreshMacKeyboard = settingSwitch("mac-keyboard-toggle", "/api/settings/mac-keyboard",
+  "Mac windows use the Mac keyboard now.", "Ctrl works as Command again.");
+const refreshClipboard = settingSwitch("clipboard-toggle", "/api/settings/clipboard",
+  "The clipboard is shared with macOS.", "The clipboard isn't shared any more.");
+
 async function refreshIdleShutdown() {
   let r;
   try { r = await api("/api/settings/idle-shutdown"); } catch { return; }
@@ -876,6 +917,45 @@ async function refreshUsbDevices() {
   } catch { list.textContent = "Couldn't list USB devices."; }
 }
 $("usb-refresh").onclick = refreshUsbDevices;
+// ---------- Windows files in macOS (#337) ----------
+async function refreshShare() {
+  let s;
+  try { s = await api("/api/share"); } catch { return; }
+  if (!s || !s.mode) return;
+  $("share-mode").value = s.mode;
+  $("open-shared").disabled = s.mode === "off";
+  const selected = s.mode === "selected";
+  $("share-folders-row").hidden = !selected; $("share-folders").hidden = !selected;
+  $("share-readonly-row").hidden = s.mode === "off";
+  const b = $("share-readonly-toggle");
+  b.setAttribute("aria-pressed", String(!!s.read_only)); b.textContent = s.read_only ? "On" : "Off";
+  const list = $("share-folders"); list.replaceChildren();
+  if (!s.folders.length) list.textContent = T("No folders yet: macOS sees none of your Windows files.");
+  s.folders.forEach((folder) => {
+    const row = document.createElement("div"); row.className = "share-folder";
+    const name = document.createElement("span"); name.textContent = folder;
+    const remove = document.createElement("button"); remove.className = "btn"; remove.textContent = T("Remove");
+    remove.setAttribute("aria-label", `${T("Remove")} ${folder}`);
+    remove.onclick = () => changeShare("/api/share/remove", folder);
+    row.append(name, remove); list.appendChild(row);
+  });
+}
+async function changeShare(path, body) {
+  try {
+    const r = await api(path, { method: "POST", body });
+    if (!r.ok && !r.cancelled) toast(r.error || "Couldn't change the setting.", "bad");
+  } catch { toast("Couldn't change the setting.", "bad"); }
+  refreshShare();
+}
+$("share-mode").onchange = async () => {
+  const mode = $("share-mode").value;
+  if (mode === "off") { await changeShare("/api/share", "off"); return; }
+  await changeShare("/api/share/scope", mode);   // first, so nothing more is shared for a moment
+  await changeShare("/api/share", "on");
+};
+$("share-add").onclick = () => changeShare("/api/share/add", "");
+$("share-readonly-toggle").onclick = () =>
+  changeShare("/api/share/scope", $("share-readonly-toggle").getAttribute("aria-pressed") === "true" ? "read-write" : "read-only");
 $("open-shared").onclick = async () => {
   const r = await api("/api/fs/open", { method: "POST" });
   if (r.ok === false) toast(r.error || "Couldn't open Finder.", "bad");

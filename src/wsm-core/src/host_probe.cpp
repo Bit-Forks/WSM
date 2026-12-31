@@ -7,6 +7,7 @@
 
 #include <cstdlib>
 #include <cstring>
+#include <intrin.h>
 #include <sstream>
 #include <vector>
 
@@ -239,6 +240,16 @@ WhpxCapabilities probe_whpx(bool verify_partition_lifecycle) {
     }
 
     return caps;
+}
+
+bool host_cpu_is_amd() {
+    int r[4]{};
+    __cpuid(r, 0);   // the vendor's name in EBX, EDX, ECX
+    char vendor[13]{};
+    std::memcpy(vendor, &r[1], 4);
+    std::memcpy(vendor + 4, &r[3], 4);
+    std::memcpy(vendor + 8, &r[2], 4);
+    return std::strcmp(vendor, "AuthenticAMD") == 0 || std::strcmp(vendor, "HygonGenuine") == 0;
 }
 
 bool host_is_arm64() {
