@@ -2277,6 +2277,7 @@ int main() {
                     msg = macos27_builder.busy() && runtime.is_macos27()
                         ? info.name + " isn't in macOS 27 yet. WSM is bringing your apps over from macOS 26; Settings > macOS shows how far it is."
                         : info.name + " is no longer installed in macOS. Add it again.";
+                else if (reason == "login") msg = "macOS isn't signed in yet, so " + info.name + " can't open. WSM signs in by itself, which can take a few minutes. Try again after that.";
                 else if (reason == "unknown") msg = info.name + " didn't open a window. It may still be starting; try opening it again.";
                 if (!msg.empty() && reason != "running")
                     wsm::core::log_event(wsm_root, wsm::core::LogLevel::Warn, "apps", reason + ": " + msg + (detail.empty() ? "" : " [" + detail + "]"));
